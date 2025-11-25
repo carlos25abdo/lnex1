@@ -1,12 +1,10 @@
 // ===== إعداد رابط Google Form وحقول entry =====
 
-// ضع هنا رابط formResponse الخاص بـ Google Form
-// مثال: https://docs.google.com/forms/d/e/1FAIpQLSe........../formResponse
+// رابط formResponse الخاص بـ Google Form
 const GOOGLE_FORM_ACTION =
   "https://docs.google.com/forms/u/0/d/e/1FAIpQLSdBvWEhARblC_dOqgjYV367oBFlv-HgovdvTJQaX7D3djX2Iw/formResponse";
 
-// ملاحظة: الأرقام أدناه من لقطة الشاشة التي أرسلتها
-// غيّرها لو كانت مختلفة عندك في النموذج
+// أرقام entry لكل حقل في Google Form
 const GOOGLE_ENTRY = {
   fullName: "entry.1967040400",
   age: "entry.1347961876",
@@ -180,6 +178,11 @@ function setupForm() {
   const courseSelect = document.getElementById("courseSelect");
   const savedHint = document.getElementById("savedHint");
 
+  // ✅ جعل رقم الهاتف أرقام فقط + حد أقصى 10 خانات
+  phone.addEventListener("input", () => {
+    phone.value = phone.value.replace(/\D/g, "").slice(0, 10);
+  });
+
   // Load draft من LocalStorage
   const draft = JSON.parse(localStorage.getItem("lnex_draft") || "{}");
   fullName.value = draft.fullName || "";
@@ -219,13 +222,25 @@ function setupForm() {
     if (address.value.trim().length < 3)
       return alert("رجاءً أدخل مكان السكن");
 
+    const phoneVal = phone.value.trim();
+
+    // ===== حماية من التسجيل المكرر (على نفس المتصفح) =====
+    const regs = JSON.parse(localStorage.getItem("lnex_regs") || "[]");
+    const already = regs.find(
+      (r) => r.phone === phoneVal && r.courseId === c.id
+    );
+    if (already) {
+      alert("⚠️ لقد قمت بالتسجيل مسبقًا لهذا الكورس بنفس رقم الهاتف.");
+      return;
+    }
+
     // تجهيز البيانات لـ Google Form
     const fd = new FormData();
     fd.append(GOOGLE_ENTRY.fullName, fullName.value.trim());
     fd.append(GOOGLE_ENTRY.age, ageSelect.value);
-    fd.append(GOOGLE_ENTRY.phone, phone.value.trim());
+    fd.append(GOOGLE_ENTRY.phone, phoneVal);
     fd.append(GOOGLE_ENTRY.address, address.value.trim());
-    fd.append(GOOGLE_ENTRY.course, c.title); // ممكن تخليها c.id لو تحب
+    fd.append(GOOGLE_ENTRY.course, c.title); // أو c.id لو تحب تخزن الـ ID
 
     // إرسال الطلب بـ no-cors لتفادي CORS
     fetch(GOOGLE_FORM_ACTION, {
@@ -234,7 +249,20 @@ function setupForm() {
       body: fd,
     })
       .then(() => {
-        // تنظيف البيانات المحلية بعد الإرسال
+        // حفظ التسجيل في LocalStorage لمنع التكرار لاحقًا
+        regs.push({
+          id: safeId(),
+          fullName: fullName.value.trim(),
+          age: ageSelect.value,
+          phone: phoneVal,
+          address: address.value.trim(),
+          courseId: c.id,
+          courseTitle: c.title,
+          createdAt: new Date().toISOString(),
+        });
+        localStorage.setItem("lnex_regs", JSON.stringify(regs));
+
+        // تنظيف الدرافـت
         localStorage.removeItem("lnex_draft");
         form.reset();
         savedHint.textContent = "";
@@ -242,7 +270,8 @@ function setupForm() {
         courseDetails.classList.remove("show");
         courseDetails.innerHTML = "";
 
-        alert("✅ تم تسجيلك بنجاح! سيتم التواصل معك عبر واتساب.");
+        // إعادة توجيه لصفحة النجاح
+        window.location.href = "success.html";
       })
       .catch((err) => {
         console.error("Google Form error:", err);

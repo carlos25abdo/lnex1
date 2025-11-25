@@ -60,7 +60,16 @@
 
             <div>
               <label for="phone">رقم الهاتف (واتساب) *</label>
-              <input id="phone" type="tel" required placeholder="09xxxxxxxx" />
+              <input
+  id="phone"
+  type="tel"
+  required
+  placeholder="09xxxxxxxx"
+  inputmode="numeric"
+  pattern="09[0-9]{8}"
+  maxlength="10"
+/>
+
             </div>
           </div>
 

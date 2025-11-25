@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LNEX - تم التسجيل بنجاح</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Loading -->
+  <div id="loading-screen" aria-hidden="true">
+    <div class="loading-word">
+      <span>L</span><span>E</span><span>N</span><span>X</span>
+    </div>
+  </div>
+
+  <main class="page">
+    <div class="bg">
+      <div class="bg-img"></div>
+      <div class="bg-glow"></div>
+      <div class="bg-dim"></div>
+    </div>
+
+    <section class="wrap">
+      <header class="topbar glass">
+        <div class="brand">
+          <div class="logo">
+            <img src="img/logo.jpg" alt="LNEX Logo">
+          </div>
+          <div class="brand-text">
+            <h1>LNEX</h1>
+            <p>خبراء الشبكات الليبيين للتدريب والتطوير</p>
+          </div>
+        </div>
+
+        <div class="topbar-note">
+          تم استلام بيانات التسجيل بنجاح ✅
+        </div>
+      </header>
+
+      <section class="card glass reveal show">
+        <h2 class="card-title">شكرًا لتسجيلك ✨</h2>
+
+        <p class="success-text">
+          تم استلام نموذج التسجيل الخاص بك، وسيتم التواصل معك عبر واتساب لتأكيد التفاصيل وإرسال مواعيد الكورس.
+        </p>
+
+        <p class="success-text small">
+          في حال لم يصلك أي تواصل خلال 24 ساعة، يمكنك مراسلتنا مباشرة عبر واتساب.
+        </p>
+
+        <div class="success-actions">
+          <a href="index.html" class="btn primary ripple">رجوع لصفحة التسجيل</a>
+
+          <!-- عدّل رقم الواتساب هنا -->
+          <a
+            href="https://wa.me/218928885655?text=مرحبًا،%20سجلت%20في%20أحد%20كورسات%20LNEX%20وأرغب%20في%20تأكيد%20التفاصيل."
+            target="_blank"
+            class="btn secondary ripple"
+          >
+            تواصل عبر واتساب
+          </a>
+        </div>
+      </section>
+
+      <footer class="footer glass">
+        © LNEX 2025 — كل الحقوق محفوظة
+      </footer>
+    </section>
+  </main>
+
+  <!-- سكربت بسيط فقط للتحريك الأولي -->
+  <script>
+    window.addEventListener("load", () => {
+      const loadingScreen = document.getElementById("loading-screen");
+      const letters = document.querySelectorAll(".loading-word span");
+      if (!loadingScreen) return;
+
+      letters.forEach((l) => {
+        l.style.setProperty("--x", Math.random());
+        l.style.setProperty("--y", Math.random());
+      });
+
+      setTimeout(
+        () => document.querySelector(".loading-word")?.classList.add("unassemble"),
+        1400
+      );
+      setTimeout(() => loadingScreen.classList.add("fade-out"), 2300);
+      setTimeout(() => loadingScreen.remove(), 3100);
+    });
+
+    // Ripple للأزرار
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".ripple");
+      if (!btn) return;
+      const r = btn.getBoundingClientRect();
+      btn.style.setProperty("--rx", e.clientX - r.left + "px");
+      btn.style.setProperty("--ry", e.clientY - r.top + "px");
+    });
+  </script>
+</body>
+</html>
